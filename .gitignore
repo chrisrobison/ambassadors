@@ -1,2 +1,6 @@
 node_modules
 .env
+
+# Local configuration containing credentials (see config.example.js)
+config.js
+.env
