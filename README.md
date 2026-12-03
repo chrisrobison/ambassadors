@@ -1,21 +1,21 @@
-# Admin Portal with Secure Airtable Proxy
+# Admin Portal for Airtable
 
-A comprehensive admin portal for managing events and announcements with a secure Node.js proxy server for Airtable API integration.
+An admin portal for managing events and announcements backed by Airtable, plus an example Node.js/Express proxy (`server.js`) for the Airtable API.
 
 ## 📋 Overview
 
-This project provides a complete solution for organizations to manage and display events and announcements. It consists of a public-facing page for visitors and a secure admin portal for content management. All Airtable API interactions are handled through a secure proxy server to protect API credentials.
+This project provides a complete solution for organizations to manage and display events and announcements. It consists of a public-facing page for visitors and a secure admin portal for content management. See "Security status" below before deploying anything publicly.
 
 ![Admin Portal Screenshot](https://via.placeholder.com/800x450?text=Admin+Portal+Screenshot)
 
 ## ✨ Features
 
-- **Secure Airtable Integration**: Node.js proxy server keeps API credentials secure
+- **Airtable Integration**: an example Node.js proxy (`server.js`) can hold the Airtable credentials server-side
 - **Dashboard**: At-a-glance statistics and recent activity tracking
 - **Event Management**: Create, edit, and delete events with detailed information
 - **Announcement System**: Manage public announcements with draft/published status
 - **Responsive Design**: Fully responsive interface works on desktop and mobile
-- **Security**: API rate limiting, error handling, and credential protection
+- **Proxy hardening (partial)**: API rate limiting and error sanitization in `server.js`; no authentication
 
 ## 🛠️ Tech Stack
 
@@ -24,6 +24,13 @@ This project provides a complete solution for organizations to manage and displa
 - **Database**: Airtable
 - **Security**: dotenv, express-rate-limit
 - **API Communication**: Axios
+
+## Security status (read before deploying)
+
+- **A server-side proxy is required for the admin pages.** `announcements-admin.html` and `events-admin.html` (repo root) currently call the Airtable API directly from the browser using a token read from `config.js`. Any token placed in a browser-loaded file is visible to every visitor who can load that page, so do not host these pages publicly with a real token in `config.js`. To deploy them, rewrite them to call a server-side proxy instead.
+- `server.js` is an example proxy that keeps the token in `.env`. It has **no authentication or authorization**: anyone who can reach it can read and modify the Airtable base through it. Put it behind your own authentication (and restrict CORS) before exposing it. `public/portal.html` and `public/index.html` use this proxy for Events/Announcements but still contain legacy direct-Airtable code paths that read the token from `config.js`.
+- Credentials are not stored in the repository. Copy `config.example.js` to `config.js` (and `public/config.example.js` to `public/config.js`) and fill in your own values; `config.js` and `.env` are gitignored.
+- An earlier version of this repository committed an Airtable token. Anything committed earlier must be treated as compromised and rotated; it remains in git history.
 
 ## 🚀 Getting Started
 
@@ -53,6 +60,8 @@ This project provides a complete solution for organizations to manage and displa
    AIRTABLE_BASE_ID=your_base_id
    PORT=2415
    ```
+
+   For the browser pages, also copy `config.example.js` to `config.js` (and `public/config.example.js` to `public/config.js`).
 
 4. Start the server:
    ```bash
@@ -87,7 +96,7 @@ This application requires the following Airtable base structure:
 
 ## 🔒 Security Features
 
-- **Credential Protection**: Airtable API credentials stored server-side
+- **Credential handling**: when the proxy is used, Airtable credentials are read server-side from `.env`
 - **Rate Limiting**: Prevents API abuse (100 requests per 15 minutes per IP)
 - **Error Sanitization**: Prevents exposure of sensitive information in errors
 - **CORS Configuration**: Configurable access control for API endpoints
@@ -139,7 +148,7 @@ The admin portal UI can be customized by modifying CSS variables:
 ### Security Recommendations
 
 1. Always use HTTPS in production
-2. Implement authentication for the admin portal
+2. Implement authentication for the admin portal and the proxy (not provided)
 3. Restrict CORS to your specific domains
 4. Regularly update dependencies
 5. Set up proper logging

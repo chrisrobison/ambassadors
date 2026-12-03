@@ -290,12 +290,15 @@
         </div>
     </footer>
 
+    <!-- Local, untracked configuration. Copy config.example.js to config.js and fill it in. -->
+    <script src="config.js"></script>
     <script>
-        // Configuration - Replace with your actual Airtable Personal Access Token and base ID
-        const AIRTABLE_PERSONAL_ACCESS_TOKEN = 'patMjZbsaWTx0F7Xi.fcb10546df8314407ed9dab43e4360246fdb4ac69c9c39648b995589dda10c7d';
-        const AIRTABLE_BASE_ID = 'appwHxV0TBit0ka3F';
+        const APP_CONFIG = window.APP_CONFIG || {};
+        // Configuration - loaded from the untracked config.js (see config.example.js)
+        const AIRTABLE_PERSONAL_ACCESS_TOKEN = APP_CONFIG.AIRTABLE_PERSONAL_ACCESS_TOKEN || '';
+        const AIRTABLE_BASE_ID = APP_CONFIG.AIRTABLE_BASE_ID || '';
         const AIRTABLE_TABLE_NAME = 'Events'; // Replace with your table name
-        const API_BASE_URL = 'http://localhost:2415/api';
+        const API_BASE_URL = APP_CONFIG.API_BASE_URL || 'http://localhost:2415/api';
         //const AIRTABLE_WORKSPACE_ID = 'YOUR_WORKSPACE_ID'; // Optional, if needed for shared workspaces
         
         // Sample data based on your Airtable structure
